@@ -4,8 +4,6 @@
 **Track:** Agent  
 **Orchestration:** Conditional Router + Retry Graph (LangGraph)  
 **Model:** Ollama Qwen3:4b, context window 8192; local inference  
-**Demo video:** Not recorded yet. Add the publicly accessible Google Drive video link here after recording using [demo script](docs/demo_script.md).
-
 ## Problem statement
 
 Manually triaging software bugs wastes time when developers must find affected source files, review commit history and assign severity. RepoPilot converts a natural-language issue into a structured, evidence-grounded report. It analyzes an existing local Git checkout; it does not automatically change code, open GitHub issues, or run untrusted source code.
