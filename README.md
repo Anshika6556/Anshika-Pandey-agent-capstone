@@ -1,6 +1,6 @@
 # RepoPilot AI — GitHub Issue Triage & Bug Locator Agent
 
-**Student:** Divyanshu Singh  
+**Student:** Anshika Pandey  
 **Track:** Agent  
 **Orchestration:** Conditional Router + Retry Graph (LangGraph)  
 **Model:** Ollama Qwen3:4b, context window 8192; local inference  
