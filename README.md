@@ -80,15 +80,7 @@ Scores: schema validity, exact severity, exact component, exact target_file and 
 
 **Proof status:** See [verification report](docs/verification.md) for checks actually performed. Qwen3 inference, real 15-case scores, remote Langfuse traces and your demo video must be completed on a machine with Ollama and a configured Langfuse project. No fabricated traces or scores are included. See [failure-to-fix](eval/failure_case.md).
 
-## Submission checklist (100 marks)
 
-| Criterion | Marks | Implementation / evidence |
-|---|---:|---|
-| Local MCP and tools | 20 | `src/agent/tools.py`, `mcp_server.py`, fixture and integration test |
-| Orchestration and reliability | 25 | `src/agent/graph.py`, bounded retry, all 3 branches |
-| Langfuse observability | 20 | `src/config.py`, prompt sync, trace collection instructions |
-| Deterministic evaluation and failure-to-fix | 20 | 15 cases, actual evaluation runner, reproducible regression test |
-| Repo and video | 15 | README, .env.example, architecture, demo script; record/upload video |
 
 ## References
 
