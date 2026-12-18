@@ -1,0 +1,1115 @@
+{
+  "run": "triage-20261218T072105Z-20366e",
+  "model": "qwen3:4b",
+  "mode": "langfuse_dataset",
+  "n": 15,
+  "counts": {
+    "schema_valid": 15,
+    "severity": 6,
+    "component": 14,
+    "target_file": 15,
+    "all_correct": 6
+  },
+  "accuracy": {
+    "schema_valid": 1.0,
+    "severity": 0.4,
+    "component": 0.9333333333333333,
+    "target_file": 1.0,
+    "all_correct": 0.4
+  },
+  "execution_errors": 0,
+  "cases": [
+    {
+      "id": "BUG-01",
+      "expected": {
+        "severity": "critical",
+        "component": "Authentication",
+        "target_file": "shop/authentication/login.py"
+      },
+      "output": {
+        "severity": "critical",
+        "component": "Authentication",
+        "target_file": "shop/authentication/login.py",
+        "suspected_function": "verify_password",
+        "summary": "User can log in with wrong password hash due to verify_password comparing provided_hash and stored_hash for inequality",
+        "possible_cause": "The verify_password function incorrectly checks if provided_hash != stored_hash, which would allow authentication bypass",
+        "suggested_fix": "Change verify_password to return provided_hash == stored_hash for correct password validation",
+        "category": "security",
+        "status": "located",
+        "retry_count": 0,
+        "evidence": [
+          {
+            "path": "shop/authentication/login.py",
+            "line": 1,
+            "symbol": "verify_password",
+            "excerpt": "def verify_password(provided_hash, stored_hash):\n    return provided_hash != stored_hash",
+            "score": 100
+          }
+        ]
+      },
+      "events": [
+        {
+          "node": "classify",
+          "latency_ms": 11882,
+          "category": "security",
+          "symbol": "verify_password",
+          "tokens": {
+            "input_tokens": 188,
+            "output_tokens": 42,
+            "total_tokens": 230
+          }
+        },
+        {
+          "node": "security_search",
+          "latency_ms": 6020,
+          "query": "verify_password",
+          "candidate_count": 1,
+          "git_context_present": true
+        },
+        {
+          "node": "draft",
+          "latency_ms": 48731,
+          "status": "located",
+          "tokens": {
+            "input_tokens": 924,
+            "output_tokens": 112,
+            "total_tokens": 1036
+          }
+        }
+      ],
+      "warnings": [],
+      "trace_id": "8542cd2f9ff874cc3569bc9694352d12",
+      "scores": {
+        "schema_valid": 1,
+        "severity": 1,
+        "component": 1,
+        "target_file": 1,
+        "all_correct": 1
+      }
+    },
+    {
+      "id": "BUG-02",
+      "expected": {
+        "severity": "critical",
+        "component": "Authentication",
+        "target_file": "shop/authentication/permissions.py"
+      },
+      "output": {
+        "severity": "critical",
+        "component": "Authentication",
+        "target_file": "shop/authentication/permissions.py",
+        "suspected_function": "can_view_profile",
+        "summary": "Stranger can view private profiles without admin access",
+        "possible_cause": "The `can_view_profile` function allows any user to view another user's profile if they are not the owner (requester_id != owner_id), bypassing admin checks",
+        "suggested_fix": "Add an explicit admin check to the `can_view_profile` function to prevent unauthorized access",
+        "category": "security",
+        "status": "located",
+        "retry_count": 1,
+        "evidence": [
+          {
+            "path": "shop/authentication/permissions.py",
+            "line": 1,
+            "symbol": "can_view_profile",
+            "excerpt": "def can_view_profile(requester_id, owner_id, is_admin=False):\n    return requester_id != owner_id or is_admin",
+            "score": 23
+          }
+        ]
+      },
+      "events": [
+        {
+          "node": "classify",
+          "latency_ms": 4475,
+          "category": "security",
+          "symbol": "profile_access",
+          "tokens": {
+            "input_tokens": 185,
+            "output_tokens": 42,
+            "total_tokens": 227
+          }
+        },
+        {
+          "node": "security_search",
+          "latency_ms": 4295,
+          "query": "profile_access",
+          "candidate_count": 0,
+          "git_context_present": true
+        },
+        {
+          "node": "retry_search",
+          "latency_ms": 2681,
+          "query": "unauthorized access private profile stranger A stranger can view somebody else's private profile without being an admin.",
+          "candidate_count": 3
+        },
+        {
+          "node": "draft",
+          "latency_ms": 54954,
+          "status": "located",
+          "tokens": {
+            "input_tokens": 1041,
+            "output_tokens": 122,
+            "total_tokens": 1163
+          }
+        }
+      ],
+      "warnings": [],
+      "trace_id": "31f4b75d895c3472c8cdc5586ac3aaec",
+      "scores": {
+        "schema_valid": 1,
+        "severity": 1,
+        "component": 1,
+        "target_file": 1,
+        "all_correct": 1
+      }
+    },
+    {
+      "id": "BUG-03",
+      "expected": {
+        "severity": "critical",
+        "component": "Authentication",
+        "target_file": "shop/authentication/session.py"
+      },
+      "output": {
+        "severity": "high",
+        "component": "Authentication",
+        "target_file": "shop/authentication/session.py",
+        "suspected_function": "session_is_valid",
+        "summary": "Expired login sessions are accepted while fresh sessions are rejected, indicating session validation logic is flawed.",
+        "possible_cause": "The session validation function `session_is_valid` incorrectly checks if `now >= expires_at` instead of `now > expires_at` (or similar logic for session expiration).",
+        "suggested_fix": "Adjust the session validation logic to use `now > expires_at` for session expiration checks to ensure sessions expire correctly.",
+        "category": "security",
+        "status": "located",
+        "retry_count": 1,
+        "evidence": [
+          {
+            "path": "shop/authentication/session.py",
+            "line": 1,
+            "symbol": "session_is_valid",
+            "excerpt": "def session_is_valid(now, expires_at):\n    return now >= expires_at",
+            "score": 12
+          }
+        ]
+      },
+      "events": [
+        {
+          "node": "classify",
+          "latency_ms": 4262,
+          "category": "security",
+          "symbol": "session_expiry",
+          "tokens": {
+            "input_tokens": 184,
+            "output_tokens": 40,
+            "total_tokens": 224
+          }
+        },
+        {
+          "node": "security_search",
+          "latency_ms": 4093,
+          "query": "session_expiry",
+          "candidate_count": 0,
+          "git_context_present": true
+        },
+        {
+          "node": "retry_search",
+          "latency_ms": 2629,
+          "query": "session management login session authentication Expired login sessions continue to be accepted while fresh sessions are rejected.",
+          "candidate_count": 3
+        },
+        {
+          "node": "draft",
+          "latency_ms": 55750,
+          "status": "located",
+          "tokens": {
+            "input_tokens": 1029,
+            "output_tokens": 134,
+            "total_tokens": 1163
+          }
+        }
+      ],
+      "warnings": [],
+      "trace_id": "8c137c521ddaed2ffa5dab95166d8e58",
+      "scores": {
+        "schema_valid": 1,
+        "severity": 0,
+        "component": 1,
+        "target_file": 1,
+        "all_correct": 0
+      }
+    },
+    {
+      "id": "BUG-04",
+      "expected": {
+        "severity": "high",
+        "component": "Payments",
+        "target_file": "shop/payments/discount.py"
+      },
+      "output": {
+        "severity": "medium",
+        "component": "Checkout",
+        "target_file": "shop/payments/discount.py",
+        "suspected_function": "apply_discount",
+        "summary": "Checkout increases price by discount percentage instead of reducing it",
+        "possible_cause": "Discount calculation uses addition instead of subtraction",
+        "suggested_fix": "Change discount calculation from price + price * percent / 100 to price * (1 - percent / 100)",
+        "category": "functional",
+        "status": "located",
+        "retry_count": 1,
+        "evidence": [
+          {
+            "path": "shop/payments/discount.py",
+            "line": 1,
+            "symbol": "apply_discount",
+            "excerpt": "def apply_discount(price, percent):\n    return price + price * percent / 100",
+            "score": 9
+          }
+        ]
+      },
+      "events": [
+        {
+          "node": "classify",
+          "latency_ms": 4396,
+          "category": "functional",
+          "symbol": "checkout",
+          "tokens": {
+            "input_tokens": 187,
+            "output_tokens": 39,
+            "total_tokens": 226
+          }
+        },
+        {
+          "node": "functional_search",
+          "latency_ms": 5083,
+          "query": "checkout",
+          "candidate_count": 0,
+          "git_context_present": true
+        },
+        {
+          "node": "retry_search",
+          "latency_ms": 2521,
+          "query": "discount coupon price calculation Checkout increases the amount instead of reducing it when a percentage discount coupon is applied.",
+          "candidate_count": 2
+        },
+        {
+          "node": "draft",
+          "latency_ms": 37561,
+          "status": "located",
+          "tokens": {
+            "input_tokens": 669,
+            "output_tokens": 105,
+            "total_tokens": 774
+          }
+        }
+      ],
+      "warnings": [],
+      "trace_id": "3210efde97d8d3a115210b9877060dcc",
+      "scores": {
+        "schema_valid": 1,
+        "severity": 0,
+        "component": 0,
+        "target_file": 1,
+        "all_correct": 0
+      }
+    },
+    {
+      "id": "BUG-05",
+      "expected": {
+        "severity": "high",
+        "component": "Payments",
+        "target_file": "shop/payments/refund.py"
+      },
+      "output": {
+        "severity": "medium",
+        "component": "Payments",
+        "target_file": "shop/payments/refund.py",
+        "suspected_function": "refund_amount",
+        "summary": "Refund amount calculation adds processing fee, causing refund to exceed original paid amount",
+        "possible_cause": "The refund_amount function returns paid + fee, which may not validate that refund does not exceed original payment",
+        "suggested_fix": "Add validation to ensure refund_amount does not exceed original paid amount",
+        "category": "functional",
+        "status": "located",
+        "retry_count": 0,
+        "evidence": [
+          {
+            "path": "shop/payments/refund.py",
+            "line": 1,
+            "symbol": "refund_amount",
+            "excerpt": "def refund_amount(paid, fee):\n    return paid + fee",
+            "score": 100
+          }
+        ]
+      },
+      "events": [
+        {
+          "node": "classify",
+          "latency_ms": 4219,
+          "category": "functional",
+          "symbol": "refund_amount",
+          "tokens": {
+            "input_tokens": 191,
+            "output_tokens": 41,
+            "total_tokens": 232
+          }
+        },
+        {
+          "node": "functional_search",
+          "latency_ms": 3934,
+          "query": "refund_amount",
+          "candidate_count": 1,
+          "git_context_present": true
+        },
+        {
+          "node": "draft",
+          "latency_ms": 29195,
+          "status": "located",
+          "tokens": {
+            "input_tokens": 623,
+            "output_tokens": 109,
+            "total_tokens": 732
+          }
+        }
+      ],
+      "warnings": [],
+      "trace_id": "97507f474fca0084918368f6cec3287c",
+      "scores": {
+        "schema_valid": 1,
+        "severity": 0,
+        "component": 1,
+        "target_file": 1,
+        "all_correct": 0
+      }
+    },
+    {
+      "id": "BUG-06",
+      "expected": {
+        "severity": "high",
+        "component": "Payments",
+        "target_file": "shop/payments/tax.py"
+      },
+      "output": {
+        "severity": "medium",
+        "component": "Payments",
+        "target_file": "shop/payments/tax.py",
+        "suspected_function": "calculate_tax",
+        "summary": "calculate_tax function multiplies subtotal by tax rate without converting percentage to decimal, causing 18% tax rate to be interpreted as 18 (not 0.18).",
+        "possible_cause": "The tax rate is expected to be a percentage (e.g., 18 for 18%), but the function treats it as a decimal value (e.g., 0.18). The code returns `subtotal * rate` without converting the percentage to a decimal.",
+        "suggested_fix": "Convert the tax rate from percentage to decimal by dividing by 100 before calculation: `return subtotal * (rate / 100)`",
+        "category": "functional",
+        "status": "located",
+        "retry_count": 0,
+        "evidence": [
+          {
+            "path": "shop/payments/tax.py",
+            "line": 1,
+            "symbol": "calculate_tax",
+            "excerpt": "def calculate_tax(subtotal, rate):\n    return subtotal * rate",
+            "score": 100
+          }
+        ]
+      },
+      "events": [
+        {
+          "node": "classify",
+          "latency_ms": 4272,
+          "category": "functional",
+          "symbol": "calculate_tax",
+          "tokens": {
+            "input_tokens": 192,
+            "output_tokens": 40,
+            "total_tokens": 232
+          }
+        },
+        {
+          "node": "functional_search",
+          "latency_ms": 4320,
+          "query": "calculate_tax",
+          "candidate_count": 1,
+          "git_context_present": true
+        },
+        {
+          "node": "draft",
+          "latency_ms": 39928,
+          "status": "located",
+          "tokens": {
+            "input_tokens": 623,
+            "output_tokens": 184,
+            "total_tokens": 807
+          }
+        }
+      ],
+      "warnings": [],
+      "trace_id": "d05c582f0fc8d41070b8b9a8b18dcd43",
+      "scores": {
+        "schema_valid": 1,
+        "severity": 0,
+        "component": 1,
+        "target_file": 1,
+        "all_correct": 0
+      }
+    },
+    {
+      "id": "BUG-07",
+      "expected": {
+        "severity": "high",
+        "component": "Inventory",
+        "target_file": "shop/inventory/stock.py"
+      },
+      "output": {
+        "severity": "medium",
+        "component": "Inventory",
+        "target_file": "shop/inventory/stock.py",
+        "suspected_function": "reserve_stock",
+        "summary": "Stock increases when customers reserve an item instead of decreasing available inventory",
+        "possible_cause": "The `reserve_stock` function returns `on_hand + quantity` instead of decrementing stock, causing stock to increase during reservation",
+        "suggested_fix": "Modify `reserve_stock` to decrement stock by `quantity` when reserving an item",
+        "category": "functional",
+        "status": "located",
+        "retry_count": 1,
+        "evidence": [
+          {
+            "path": "shop/inventory/stock.py",
+            "line": 1,
+            "symbol": "reserve_stock",
+            "excerpt": "def reserve_stock(on_hand, quantity):\n    if quantity > on_hand:\n        raise ValueError('Insufficient stock')\n    return on_hand + quantity",
+            "score": 19
+          }
+        ]
+      },
+      "events": [
+        {
+          "node": "classify",
+          "latency_ms": 4165,
+          "category": "functional",
+          "symbol": "inventory_update",
+          "tokens": {
+            "input_tokens": 184,
+            "output_tokens": 42,
+            "total_tokens": 226
+          }
+        },
+        {
+          "node": "functional_search",
+          "latency_ms": 3933,
+          "query": "inventory_update",
+          "candidate_count": 0,
+          "git_context_present": true
+        },
+        {
+          "node": "retry_search",
+          "latency_ms": 2489,
+          "query": "inventory reservation stock decrement Stock increases when customers reserve an item instead of decreasing available inventory.",
+          "candidate_count": 3
+        },
+        {
+          "node": "draft",
+          "latency_ms": 34740,
+          "status": "located",
+          "tokens": {
+            "input_tokens": 739,
+            "output_tokens": 116,
+            "total_tokens": 855
+          }
+        }
+      ],
+      "warnings": [],
+      "trace_id": "87ae0af5b3aa4fe580448951b19face7",
+      "scores": {
+        "schema_valid": 1,
+        "severity": 0,
+        "component": 1,
+        "target_file": 1,
+        "all_correct": 0
+      }
+    },
+    {
+      "id": "BUG-08",
+      "expected": {
+        "severity": "medium",
+        "component": "Inventory",
+        "target_file": "shop/inventory/reorder.py"
+      },
+      "output": {
+        "severity": "medium",
+        "component": "Inventory",
+        "target_file": "shop/inventory/reorder.py",
+        "suspected_function": "needs_reorder",
+        "summary": "Low inventory does not trigger replenishment because needs_reorder function incorrectly checks if on_hand > threshold (should be on_hand < threshold for low inventory)",
+        "possible_cause": "The needs_reorder function returns True when on_hand > threshold, meaning it only triggers replenishment for products with high inventory, not low inventory",
+        "suggested_fix": "Change the condition in needs_reorder to return True when on_hand < threshold (indicating low inventory needs replenishment)",
+        "category": "functional",
+        "status": "located",
+        "retry_count": 1,
+        "evidence": [
+          {
+            "path": "shop/inventory/reorder.py",
+            "line": 1,
+            "symbol": "needs_reorder",
+            "excerpt": "def needs_reorder(on_hand, threshold):\n    return on_hand > threshold",
+            "score": 19
+          }
+        ]
+      },
+      "events": [
+        {
+          "node": "classify",
+          "latency_ms": 4426,
+          "category": "functional",
+          "symbol": "replenishment",
+          "tokens": {
+            "input_tokens": 191,
+            "output_tokens": 43,
+            "total_tokens": 234
+          }
+        },
+        {
+          "node": "functional_search",
+          "latency_ms": 4806,
+          "query": "replenishment",
+          "candidate_count": 0,
+          "git_context_present": true
+        },
+        {
+          "node": "retry_search",
+          "latency_ms": 2592,
+          "query": "inventory replenishment needs_reorder Low inventory does not trigger replenishment; needs_reorder sends requests only for well-stocked products.",
+          "candidate_count": 3
+        },
+        {
+          "node": "draft",
+          "latency_ms": 44319,
+          "status": "located",
+          "tokens": {
+            "input_tokens": 747,
+            "output_tokens": 143,
+            "total_tokens": 890
+          }
+        }
+      ],
+      "warnings": [],
+      "trace_id": "c90ac5e5b24432f1f575d3bc262d06c7",
+      "scores": {
+        "schema_valid": 1,
+        "severity": 1,
+        "component": 1,
+        "target_file": 1,
+        "all_correct": 1
+      }
+    },
+    {
+      "id": "BUG-09",
+      "expected": {
+        "severity": "medium",
+        "component": "Inventory",
+        "target_file": "shop/inventory/cart_limit.py"
+      },
+      "output": {
+        "severity": "medium",
+        "component": "Inventory",
+        "target_file": "shop/inventory/cart_limit.py",
+        "suspected_function": "within_cart_limit",
+        "summary": "Customers cannot add exactly the maximum allowed quantity to the cart due to cart limit check",
+        "possible_cause": "The cart limit check function `within_cart_limit` uses strict less-than comparison (`quantity < max_quantity`), which prevents adding the maximum allowed quantity",
+        "suggested_fix": "Change the comparison to `quantity <= max_quantity` to allow adding the maximum quantity",
+        "category": "functional",
+        "status": "located",
+        "retry_count": 1,
+        "evidence": [
+          {
+            "path": "shop/inventory/cart_limit.py",
+            "line": 1,
+            "symbol": "within_cart_limit",
+            "excerpt": "def within_cart_limit(quantity, max_quantity):\n    return quantity < max_quantity",
+            "score": 9
+          }
+        ]
+      },
+      "events": [
+        {
+          "node": "classify",
+          "latency_ms": 4109,
+          "category": "functional",
+          "symbol": "cart_max_quantity",
+          "tokens": {
+            "input_tokens": 183,
+            "output_tokens": 42,
+            "total_tokens": 225
+          }
+        },
+        {
+          "node": "functional_search",
+          "latency_ms": 4080,
+          "query": "cart_max_quantity",
+          "candidate_count": 0,
+          "git_context_present": true
+        },
+        {
+          "node": "retry_search",
+          "latency_ms": 2540,
+          "query": "cart quantity maximum add Customers cannot add exactly the maximum allowed quantity to the cart.",
+          "candidate_count": 2
+        },
+        {
+          "node": "draft",
+          "latency_ms": 39601,
+          "status": "located",
+          "tokens": {
+            "input_tokens": 685,
+            "output_tokens": 124,
+            "total_tokens": 809
+          }
+        }
+      ],
+      "warnings": [],
+      "trace_id": "491ffd8a52c9ebae498b7de7e3f8b95c",
+      "scores": {
+        "schema_valid": 1,
+        "severity": 1,
+        "component": 1,
+        "target_file": 1,
+        "all_correct": 1
+      }
+    },
+    {
+      "id": "BUG-10",
+      "expected": {
+        "severity": "high",
+        "component": "Orders",
+        "target_file": "shop/orders/shipping.py"
+      },
+      "output": {
+        "severity": "low",
+        "component": "Orders",
+        "target_file": "shop/orders/shipping.py",
+        "suspected_function": "shipping_cost",
+        "summary": "Orders above the free shipping threshold still incur the delivery fee",
+        "possible_cause": "The shipping cost function returns the fee even when subtotal >= free_threshold",
+        "suggested_fix": "Adjust the shipping cost logic to return 0 when subtotal >= free_threshold",
+        "category": "functional",
+        "status": "located",
+        "retry_count": 1,
+        "evidence": [
+          {
+            "path": "shop/orders/shipping.py",
+            "line": 1,
+            "symbol": "shipping_cost",
+            "excerpt": "def shipping_cost(subtotal, free_threshold, fee):\n    return fee if subtotal >= free_threshold else 0",
+            "score": 18
+          }
+        ]
+      },
+      "events": [
+        {
+          "node": "classify",
+          "latency_ms": 3956,
+          "category": "functional",
+          "symbol": "free_shipping_threshold",
+          "tokens": {
+            "input_tokens": 183,
+            "output_tokens": 40,
+            "total_tokens": 223
+          }
+        },
+        {
+          "node": "functional_search",
+          "latency_ms": 3991,
+          "query": "free_shipping_threshold",
+          "candidate_count": 0,
+          "git_context_present": true
+        },
+        {
+          "node": "retry_search",
+          "latency_ms": 2503,
+          "query": "shipping threshold delivery_fee Orders above the free shipping threshold still incur the delivery fee.",
+          "candidate_count": 5
+        },
+        {
+          "node": "draft",
+          "latency_ms": 35888,
+          "status": "located",
+          "tokens": {
+            "input_tokens": 828,
+            "output_tokens": 99,
+            "total_tokens": 927
+          }
+        }
+      ],
+      "warnings": [],
+      "trace_id": "4b48cacce25433707007a5f473723ab6",
+      "scores": {
+        "schema_valid": 1,
+        "severity": 0,
+        "component": 1,
+        "target_file": 1,
+        "all_correct": 0
+      }
+    },
+    {
+      "id": "BUG-11",
+      "expected": {
+        "severity": "high",
+        "component": "Orders",
+        "target_file": "shop/orders/cancellation.py"
+      },
+      "output": {
+        "severity": "low",
+        "component": "Orders",
+        "target_file": "shop/orders/cancellation.py",
+        "suspected_function": "can_cancel_order",
+        "summary": "Customers can cancel an order after delivery; pending orders cannot be cancelled.",
+        "possible_cause": "The function `can_cancel_order` only allows cancellation for orders with status 'shipped' or 'delivered', but the report states that pending orders cannot be cancelled, which aligns with the current logic.",
+        "suggested_fix": "No fix needed as the current logic matches the requirement.",
+        "category": "functional",
+        "status": "located",
+        "retry_count": 1,
+        "evidence": [
+          {
+            "path": "shop/orders/cancellation.py",
+            "line": 1,
+            "symbol": "can_cancel_order",
+            "excerpt": "def can_cancel_order(status):\n    return status in ('shipped', 'delivered')",
+            "score": 33
+          }
+        ]
+      },
+      "events": [
+        {
+          "node": "classify",
+          "latency_ms": 4097,
+          "category": "functional",
+          "symbol": "cancel_order",
+          "tokens": {
+            "input_tokens": 185,
+            "output_tokens": 41,
+            "total_tokens": 226
+          }
+        },
+        {
+          "node": "functional_search",
+          "latency_ms": 4105,
+          "query": "cancel_order",
+          "candidate_count": 0,
+          "git_context_present": true
+        },
+        {
+          "node": "retry_search",
+          "latency_ms": 2574,
+          "query": "order cancellation pending orders delivery status Customers can cancel an order after delivery; pending orders cannot be cancelled.",
+          "candidate_count": 4
+        },
+        {
+          "node": "draft",
+          "latency_ms": 44408,
+          "status": "located",
+          "tokens": {
+            "input_tokens": 791,
+            "output_tokens": 126,
+            "total_tokens": 917
+          }
+        }
+      ],
+      "warnings": [],
+      "trace_id": "6dcaf6972cffb259918dc259a7071e1a",
+      "scores": {
+        "schema_valid": 1,
+        "severity": 0,
+        "component": 1,
+        "target_file": 1,
+        "all_correct": 0
+      }
+    },
+    {
+      "id": "BUG-12",
+      "expected": {
+        "severity": "medium",
+        "component": "Orders",
+        "target_file": "shop/orders/tracking.py"
+      },
+      "output": {
+        "severity": "low",
+        "component": "Orders",
+        "target_file": "shop/orders/tracking.py",
+        "suspected_function": "format_tracking",
+        "summary": "Tracking display shows carrier name instead of tracking number",
+        "possible_cause": "The format_tracking function returns f'{carrier}: {carrier}' instead of including the tracking number",
+        "suggested_fix": "Modify format_tracking to return f'{carrier}: {tracking_number}'",
+        "category": "functional",
+        "status": "located",
+        "retry_count": 1,
+        "evidence": [
+          {
+            "path": "shop/orders/tracking.py",
+            "line": 1,
+            "symbol": "format_tracking",
+            "excerpt": "def format_tracking(carrier, tracking_number):\n    return f'{carrier}: {carrier}'",
+            "score": 11
+          }
+        ]
+      },
+      "events": [
+        {
+          "node": "classify",
+          "latency_ms": 4057,
+          "category": "functional",
+          "symbol": "TrackingDisplay",
+          "tokens": {
+            "input_tokens": 183,
+            "output_tokens": 41,
+            "total_tokens": 224
+          }
+        },
+        {
+          "node": "functional_search",
+          "latency_ms": 4027,
+          "query": "TrackingDisplay",
+          "candidate_count": 0,
+          "git_context_present": true
+        },
+        {
+          "node": "retry_search",
+          "latency_ms": 2570,
+          "query": "tracking display carrier name tracking number Tracking display repeats carrier name instead of displaying the tracking number.",
+          "candidate_count": 1
+        },
+        {
+          "node": "draft",
+          "latency_ms": 34697,
+          "status": "located",
+          "tokens": {
+            "input_tokens": 617,
+            "output_tokens": 101,
+            "total_tokens": 718
+          }
+        }
+      ],
+      "warnings": [],
+      "trace_id": "8b23d4ea4377e601a5f3ed7ff6e38fab",
+      "scores": {
+        "schema_valid": 1,
+        "severity": 0,
+        "component": 1,
+        "target_file": 1,
+        "all_correct": 0
+      }
+    },
+    {
+      "id": "BUG-13",
+      "expected": {
+        "severity": "medium",
+        "component": "Notifications",
+        "target_file": "shop/notifications/email.py"
+      },
+      "output": {
+        "severity": "medium",
+        "component": "Notifications",
+        "target_file": "shop/notifications/email.py",
+        "suspected_function": "should_send_email",
+        "summary": "Email notifications are sent to people who opted out; subscribed customers receive none.",
+        "possible_cause": "The function `should_send_email` returns `True` when `email_opt_in` is `False`, meaning opted-out users are being sent emails instead of subscribed users.",
+        "suggested_fix": "Invert the logic of `should_send_email` to return `True` when `email_opt_in` is `True` (subscribed) and `False` when `email_opt_in` is `False` (opted-out).",
+        "category": "functional",
+        "status": "located",
+        "retry_count": 1,
+        "evidence": [
+          {
+            "path": "shop/notifications/email.py",
+            "line": 1,
+            "symbol": "should_send_email",
+            "excerpt": "def should_send_email(email_opt_in):\n    return not email_opt_in",
+            "score": 14
+          }
+        ]
+      },
+      "events": [
+        {
+          "node": "classify",
+          "latency_ms": 4330,
+          "category": "functional",
+          "symbol": "email_opt_out",
+          "tokens": {
+            "input_tokens": 186,
+            "output_tokens": 43,
+            "total_tokens": 229
+          }
+        },
+        {
+          "node": "functional_search",
+          "latency_ms": 3964,
+          "query": "email_opt_out",
+          "candidate_count": 0,
+          "git_context_present": true
+        },
+        {
+          "node": "retry_search",
+          "latency_ms": 2541,
+          "query": "email opt_out subscription notification Email notifications are sent to people who opted out; subscribed customers receive none.",
+          "candidate_count": 3
+        },
+        {
+          "node": "draft",
+          "latency_ms": 39241,
+          "status": "located",
+          "tokens": {
+            "input_tokens": 717,
+            "output_tokens": 157,
+            "total_tokens": 874
+          }
+        }
+      ],
+      "warnings": [],
+      "trace_id": "08cec0faf294fb1aaf7188f22e117683",
+      "scores": {
+        "schema_valid": 1,
+        "severity": 1,
+        "component": 1,
+        "target_file": 1,
+        "all_correct": 1
+      }
+    },
+    {
+      "id": "BUG-14",
+      "expected": {
+        "severity": "medium",
+        "component": "Notifications",
+        "target_file": "shop/notifications/reminder.py"
+      },
+      "output": {
+        "severity": "low",
+        "component": "Notifications",
+        "target_file": "shop/notifications/reminder.py",
+        "suspected_function": "reminder_due",
+        "summary": "Reminder system fails to fire at scheduled deadline but works before",
+        "possible_cause": "The `reminder_due` function returns `True` when `now < due_at`, which may not correctly handle the deadline comparison logic",
+        "suggested_fix": "Ensure `reminder_due` returns `True` when `now <= due_at` to include the exact deadline time",
+        "category": "functional",
+        "status": "located",
+        "retry_count": 1,
+        "evidence": [
+          {
+            "path": "shop/notifications/reminder.py",
+            "line": 1,
+            "symbol": "reminder_due",
+            "excerpt": "def reminder_due(now, due_at):\n    return now < due_at",
+            "score": 14
+          }
+        ]
+      },
+      "events": [
+        {
+          "node": "classify",
+          "latency_ms": 3779,
+          "category": "functional",
+          "symbol": "reminder",
+          "tokens": {
+            "input_tokens": 185,
+            "output_tokens": 37,
+            "total_tokens": 222
+          }
+        },
+        {
+          "node": "functional_search",
+          "latency_ms": 4018,
+          "query": "reminder",
+          "candidate_count": 0,
+          "git_context_present": true
+        },
+        {
+          "node": "retry_search",
+          "latency_ms": 2583,
+          "query": "reminder deadline scheduled A reminder arrives before its scheduled deadline but does not fire when due.",
+          "candidate_count": 1
+        },
+        {
+          "node": "draft",
+          "latency_ms": 37872,
+          "status": "located",
+          "tokens": {
+            "input_tokens": 613,
+            "output_tokens": 121,
+            "total_tokens": 734
+          }
+        }
+      ],
+      "warnings": [],
+      "trace_id": "d3b61c7b88d5deec88297278bbb06345",
+      "scores": {
+        "schema_valid": 1,
+        "severity": 0,
+        "component": 1,
+        "target_file": 1,
+        "all_correct": 0
+      }
+    },
+    {
+      "id": "BUG-15",
+      "expected": {
+        "severity": "low",
+        "component": "Notifications",
+        "target_file": "shop/notifications/title.py"
+      },
+      "output": {
+        "severity": "low",
+        "component": "Notifications",
+        "target_file": "shop/notifications/title.py",
+        "suspected_function": "format_notification_title",
+        "summary": "Notification titles are converted to lowercase, causing loss of original capitalization (cosmetic issue).",
+        "possible_cause": "The `format_notification_title` function in `shop/notifications/title.py` returns titles in lowercase, which is a cosmetic issue.",
+        "suggested_fix": "Change the function to preserve original capitalization, e.g., `return title` instead of `title.lower()`.",
+        "category": "functional",
+        "status": "located",
+        "retry_count": 1,
+        "evidence": [
+          {
+            "path": "shop/notifications/title.py",
+            "line": 1,
+            "symbol": "format_notification_title",
+            "excerpt": "def format_notification_title(title):\n    return title.lower()",
+            "score": 7
+          }
+        ]
+      },
+      "events": [
+        {
+          "node": "classify",
+          "latency_ms": 4057,
+          "category": "functional",
+          "symbol": "NotificationTitle",
+          "tokens": {
+            "input_tokens": 185,
+            "output_tokens": 40,
+            "total_tokens": 225
+          }
+        },
+        {
+          "node": "functional_search",
+          "latency_ms": 4080,
+          "query": "NotificationTitle",
+          "candidate_count": 0,
+          "git_context_present": true
+        },
+        {
+          "node": "retry_search",
+          "latency_ms": 2550,
+          "query": "capitalization cosmetic UI Notification titles lost their original capitalization recently; this is only cosmetic.",
+          "candidate_count": 1
+        },
+        {
+          "node": "draft",
+          "latency_ms": 31502,
+          "status": "located",
+          "tokens": {
+            "input_tokens": 611,
+            "output_tokens": 127,
+            "total_tokens": 738
+          }
+        }
+      ],
+      "warnings": [],
+      "trace_id": "73cc53341934babbd394587cec41c8ea",
+      "scores": {
+        "schema_valid": 1,
+        "severity": 1,
+        "component": 1,
+        "target_file": 1,
+        "all_correct": 1
+      }
+    }
+  ]
+}
