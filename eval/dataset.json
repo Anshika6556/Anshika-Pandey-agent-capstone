@@ -1,0 +1,212 @@
+[
+  {
+    "id": "BUG-01",
+    "input": {
+      "report": "A user with a wrong password hash can log in; verify_password accepts the mismatch."
+    },
+    "expected_output": {
+      "severity": "critical",
+      "component": "Authentication",
+      "target_file": "shop/authentication/login.py"
+    },
+    "metadata": {
+      "fixture_symbol": "verify_password"
+    }
+  },
+  {
+    "id": "BUG-02",
+    "input": {
+      "report": "A stranger can view somebody else's private profile without being an admin."
+    },
+    "expected_output": {
+      "severity": "critical",
+      "component": "Authentication",
+      "target_file": "shop/authentication/permissions.py"
+    },
+    "metadata": {
+      "fixture_symbol": "can_view_profile"
+    }
+  },
+  {
+    "id": "BUG-03",
+    "input": {
+      "report": "Expired login sessions continue to be accepted while fresh sessions are rejected."
+    },
+    "expected_output": {
+      "severity": "critical",
+      "component": "Authentication",
+      "target_file": "shop/authentication/session.py"
+    },
+    "metadata": {
+      "fixture_symbol": "session_is_valid"
+    }
+  },
+  {
+    "id": "BUG-04",
+    "input": {
+      "report": "Checkout increases the amount instead of reducing it when a percentage discount coupon is applied."
+    },
+    "expected_output": {
+      "severity": "high",
+      "component": "Payments",
+      "target_file": "shop/payments/discount.py"
+    },
+    "metadata": {
+      "fixture_symbol": "apply_discount"
+    }
+  },
+  {
+    "id": "BUG-05",
+    "input": {
+      "report": "Our refund amount now exceeds the original paid amount because a processing fee is added after the recent change."
+    },
+    "expected_output": {
+      "severity": "high",
+      "component": "Payments",
+      "target_file": "shop/payments/refund.py"
+    },
+    "metadata": {
+      "fixture_symbol": "refund_amount"
+    }
+  },
+  {
+    "id": "BUG-06",
+    "input": {
+      "report": "calculate_tax charges 18 times the subtotal when the tax rate is entered as 18 percent."
+    },
+    "expected_output": {
+      "severity": "high",
+      "component": "Payments",
+      "target_file": "shop/payments/tax.py"
+    },
+    "metadata": {
+      "fixture_symbol": "calculate_tax"
+    }
+  },
+  {
+    "id": "BUG-07",
+    "input": {
+      "report": "Stock increases when customers reserve an item instead of decreasing available inventory."
+    },
+    "expected_output": {
+      "severity": "high",
+      "component": "Inventory",
+      "target_file": "shop/inventory/stock.py"
+    },
+    "metadata": {
+      "fixture_symbol": "reserve_stock"
+    }
+  },
+  {
+    "id": "BUG-08",
+    "input": {
+      "report": "Low inventory does not trigger replenishment; needs_reorder sends requests only for well-stocked products."
+    },
+    "expected_output": {
+      "severity": "medium",
+      "component": "Inventory",
+      "target_file": "shop/inventory/reorder.py"
+    },
+    "metadata": {
+      "fixture_symbol": "needs_reorder"
+    }
+  },
+  {
+    "id": "BUG-09",
+    "input": {
+      "report": "Customers cannot add exactly the maximum allowed quantity to the cart."
+    },
+    "expected_output": {
+      "severity": "medium",
+      "component": "Inventory",
+      "target_file": "shop/inventory/cart_limit.py"
+    },
+    "metadata": {
+      "fixture_symbol": "within_cart_limit"
+    }
+  },
+  {
+    "id": "BUG-10",
+    "input": {
+      "report": "Orders above the free shipping threshold still incur the delivery fee."
+    },
+    "expected_output": {
+      "severity": "high",
+      "component": "Orders",
+      "target_file": "shop/orders/shipping.py"
+    },
+    "metadata": {
+      "fixture_symbol": "shipping_cost"
+    }
+  },
+  {
+    "id": "BUG-11",
+    "input": {
+      "report": "Customers can cancel an order after delivery; pending orders cannot be cancelled."
+    },
+    "expected_output": {
+      "severity": "high",
+      "component": "Orders",
+      "target_file": "shop/orders/cancellation.py"
+    },
+    "metadata": {
+      "fixture_symbol": "can_cancel_order"
+    }
+  },
+  {
+    "id": "BUG-12",
+    "input": {
+      "report": "Tracking display repeats carrier name instead of displaying the tracking number."
+    },
+    "expected_output": {
+      "severity": "medium",
+      "component": "Orders",
+      "target_file": "shop/orders/tracking.py"
+    },
+    "metadata": {
+      "fixture_symbol": "format_tracking"
+    }
+  },
+  {
+    "id": "BUG-13",
+    "input": {
+      "report": "Email notifications are sent to people who opted out; subscribed customers receive none."
+    },
+    "expected_output": {
+      "severity": "medium",
+      "component": "Notifications",
+      "target_file": "shop/notifications/email.py"
+    },
+    "metadata": {
+      "fixture_symbol": "should_send_email"
+    }
+  },
+  {
+    "id": "BUG-14",
+    "input": {
+      "report": "A reminder arrives before its scheduled deadline but does not fire when due."
+    },
+    "expected_output": {
+      "severity": "medium",
+      "component": "Notifications",
+      "target_file": "shop/notifications/reminder.py"
+    },
+    "metadata": {
+      "fixture_symbol": "reminder_due"
+    }
+  },
+  {
+    "id": "BUG-15",
+    "input": {
+      "report": "Notification titles lost their original capitalization recently; this is only cosmetic."
+    },
+    "expected_output": {
+      "severity": "low",
+      "component": "Notifications",
+      "target_file": "shop/notifications/title.py"
+    },
+    "metadata": {
+      "fixture_symbol": "format_notification_title"
+    }
+  }
+]

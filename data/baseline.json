@@ -1,0 +1,17 @@
+{
+  "shop/authentication/login.py": "def verify_password(provided_hash, stored_hash):\n    return provided_hash == stored_hash\n",
+  "shop/authentication/permissions.py": "def can_view_profile(requester_id, owner_id, is_admin=False):\n    return requester_id == owner_id or is_admin\n",
+  "shop/authentication/session.py": "def session_is_valid(now, expires_at):\n    return now < expires_at\n",
+  "shop/payments/discount.py": "def apply_discount(price, percent):\n    return price - price * percent / 100\n",
+  "shop/payments/refund.py": "def refund_amount(paid, fee):\n    return paid - fee\n",
+  "shop/payments/tax.py": "def calculate_tax(subtotal, rate):\n    return subtotal * rate / 100\n",
+  "shop/inventory/stock.py": "def reserve_stock(on_hand, quantity):\n    if quantity > on_hand:\n        raise ValueError('Insufficient stock')\n    return on_hand - quantity\n",
+  "shop/inventory/reorder.py": "def needs_reorder(on_hand, threshold):\n    return on_hand < threshold\n",
+  "shop/inventory/cart_limit.py": "def within_cart_limit(quantity, max_quantity):\n    return quantity <= max_quantity\n",
+  "shop/orders/shipping.py": "def shipping_cost(subtotal, free_threshold, fee):\n    return 0 if subtotal >= free_threshold else fee\n",
+  "shop/orders/cancellation.py": "def can_cancel_order(status):\n    return status in ('pending', 'confirmed')\n",
+  "shop/orders/tracking.py": "def format_tracking(carrier, tracking_number):\n    return f'{carrier}: {tracking_number}'\n",
+  "shop/notifications/email.py": "def should_send_email(email_opt_in):\n    return email_opt_in\n",
+  "shop/notifications/reminder.py": "def reminder_due(now, due_at):\n    return now >= due_at\n",
+  "shop/notifications/title.py": "def format_notification_title(title):\n    return title\n"
+}

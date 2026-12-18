@@ -1,0 +1,145 @@
+{
+  "mode": "scripted model + real MCP + real LangGraph; NOT Langfuse or model evaluation",
+  "before": {
+    "report": "Stock increases when customers reserve an item instead of decreasing available inventory.",
+    "plan": {
+      "category": "functional",
+      "severity": "high",
+      "symbol": "decrement_inventory",
+      "keywords": [
+        "reserve",
+        "stock",
+        "quantity",
+        "inventory"
+      ]
+    },
+    "candidates": [],
+    "history": "Commit history:\nCommit: 'dea9ae476fd2aa39ad4e79abe9ffac663ee1ae41'\nAuthor: <git.Actor \"RepoPilot Fixture <fixture@example.invalid>\">\nDate: 2026-12-17 12:45:59+05:30\nMessage: 'Revise payments business rules\\n'\n\nCommit: 'dec882ec7b436e35267cb980c8f3a76e9cba7981'\nAuthor: <git.Actor \"RepoPilot Fixture <fixture@example.invalid>\">\nDate: 2026-12-17 12:45:59+05:30\nMessage: 'Revise orders business rules\\n'\n\nCommit: '79bf474c1946f94d311d7a114b5ff075795df7ec'\nAuthor: <git.Actor \"RepoPilot Fixture <fixture@example.invalid>\">\nDate: 2026-12-17 12:45:59+05:30\nMessage: 'Revise notifications business rules\\n'\n",
+    "retries": 0,
+    "events": [
+      {
+        "node": "classify",
+        "latency_ms": 0,
+        "category": "functional",
+        "symbol": "decrement_inventory",
+        "tokens": null
+      },
+      {
+        "node": "functional_search",
+        "latency_ms": 5210,
+        "query": "decrement_inventory",
+        "candidate_count": 0,
+        "git_context_present": true
+      },
+      {
+        "node": "draft",
+        "latency_ms": 3535,
+        "status": "needs_review",
+        "tokens": null
+      }
+    ],
+    "output": {
+      "severity": "high",
+      "component": "Unknown",
+      "target_file": null,
+      "suspected_function": null,
+      "summary": "Manual triage required.",
+      "possible_cause": "No sufficiently grounded code location was established.",
+      "suggested_fix": "Inspect the relevant code and reproduce the problem before changing it.",
+      "category": "functional",
+      "status": "needs_review",
+      "retry_count": 0,
+      "evidence": []
+    },
+    "warnings": []
+  },
+  "after": {
+    "report": "Stock increases when customers reserve an item instead of decreasing available inventory.",
+    "plan": {
+      "category": "functional",
+      "severity": "high",
+      "symbol": "decrement_inventory",
+      "keywords": [
+        "reserve",
+        "stock",
+        "quantity",
+        "inventory"
+      ]
+    },
+    "candidates": [
+      {
+        "path": "shop/inventory/stock.py",
+        "line": 1,
+        "symbol": "reserve_stock",
+        "excerpt": "def reserve_stock(on_hand, quantity):\n    if quantity > on_hand:\n        raise ValueError('Insufficient stock')\n    return on_hand + quantity",
+        "score": 21
+      },
+      {
+        "path": "shop/inventory/cart_limit.py",
+        "line": 1,
+        "symbol": "within_cart_limit",
+        "excerpt": "def within_cart_limit(quantity, max_quantity):\n    return quantity < max_quantity",
+        "score": 7
+      },
+      {
+        "path": "shop/inventory/reorder.py",
+        "line": 1,
+        "symbol": "needs_reorder",
+        "excerpt": "def needs_reorder(on_hand, threshold):\n    return on_hand > threshold",
+        "score": 5
+      }
+    ],
+    "history": "Commit history:\nCommit: 'dea9ae476fd2aa39ad4e79abe9ffac663ee1ae41'\nAuthor: <git.Actor \"RepoPilot Fixture <fixture@example.invalid>\">\nDate: 2026-12-17 12:45:59+05:30\nMessage: 'Revise payments business rules\\n'\n\nCommit: 'dec882ec7b436e35267cb980c8f3a76e9cba7981'\nAuthor: <git.Actor \"RepoPilot Fixture <fixture@example.invalid>\">\nDate: 2026-12-17 12:45:59+05:30\nMessage: 'Revise orders business rules\\n'\n\nCommit: '79bf474c1946f94d311d7a114b5ff075795df7ec'\nAuthor: <git.Actor \"RepoPilot Fixture <fixture@example.invalid>\">\nDate: 2026-12-17 12:45:59+05:30\nMessage: 'Revise notifications business rules\\n'\n",
+    "retries": 1,
+    "events": [
+      {
+        "node": "classify",
+        "latency_ms": 0,
+        "category": "functional",
+        "symbol": "decrement_inventory",
+        "tokens": null
+      },
+      {
+        "node": "functional_search",
+        "latency_ms": 6349,
+        "query": "decrement_inventory",
+        "candidate_count": 0,
+        "git_context_present": true
+      },
+      {
+        "node": "retry_search",
+        "latency_ms": 5495,
+        "query": "reserve stock quantity inventory Stock increases when customers reserve an item instead of decreasing available inventory.",
+        "candidate_count": 3
+      },
+      {
+        "node": "draft",
+        "latency_ms": 3610,
+        "status": "located",
+        "tokens": null
+      }
+    ],
+    "output": {
+      "severity": "high",
+      "component": "Inventory",
+      "target_file": "shop/inventory/stock.py",
+      "suspected_function": "reserve_stock",
+      "summary": "Scripted integration test",
+      "possible_cause": "Test-double diagnosis",
+      "suggested_fix": "Inspect source",
+      "category": "functional",
+      "status": "located",
+      "retry_count": 1,
+      "evidence": [
+        {
+          "path": "shop/inventory/stock.py",
+          "line": 1,
+          "symbol": "reserve_stock",
+          "excerpt": "def reserve_stock(on_hand, quantity):\n    if quantity > on_hand:\n        raise ValueError('Insufficient stock')\n    return on_hand + quantity",
+          "score": 21
+        }
+      ]
+    },
+    "warnings": []
+  }
+}

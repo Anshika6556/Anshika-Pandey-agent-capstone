@@ -1,0 +1,62 @@
+[
+  {
+    "id": "BUG-01",
+    "report": "A user with a wrong password hash can log in; verify_password accepts the mismatch."
+  },
+  {
+    "id": "BUG-02",
+    "report": "A stranger can view somebody else's private profile without being an admin."
+  },
+  {
+    "id": "BUG-03",
+    "report": "Expired login sessions continue to be accepted while fresh sessions are rejected."
+  },
+  {
+    "id": "BUG-04",
+    "report": "Checkout increases the amount instead of reducing it when a percentage discount coupon is applied."
+  },
+  {
+    "id": "BUG-05",
+    "report": "Our refund amount now exceeds the original paid amount because a processing fee is added after the recent change."
+  },
+  {
+    "id": "BUG-06",
+    "report": "calculate_tax charges 18 times the subtotal when the tax rate is entered as 18 percent."
+  },
+  {
+    "id": "BUG-07",
+    "report": "Stock increases when customers reserve an item instead of decreasing available inventory."
+  },
+  {
+    "id": "BUG-08",
+    "report": "Low inventory does not trigger replenishment; needs_reorder sends requests only for well-stocked products."
+  },
+  {
+    "id": "BUG-09",
+    "report": "Customers cannot add exactly the maximum allowed quantity to the cart."
+  },
+  {
+    "id": "BUG-10",
+    "report": "Orders above the free shipping threshold still incur the delivery fee."
+  },
+  {
+    "id": "BUG-11",
+    "report": "Customers can cancel an order after delivery; pending orders cannot be cancelled."
+  },
+  {
+    "id": "BUG-12",
+    "report": "Tracking display repeats carrier name instead of displaying the tracking number."
+  },
+  {
+    "id": "BUG-13",
+    "report": "Email notifications are sent to people who opted out; subscribed customers receive none."
+  },
+  {
+    "id": "BUG-14",
+    "report": "A reminder arrives before its scheduled deadline but does not fire when due."
+  },
+  {
+    "id": "BUG-15",
+    "report": "Notification titles lost their original capitalization recently; this is only cosmetic."
+  }
+]
